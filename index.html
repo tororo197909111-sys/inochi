@@ -2787,14 +2787,15 @@ function contact(e){
     if(!e.aggr&&e.armed) e.aggr=true;
   }
   if(e.dead) return;
-  if(e.aggr&&e.scared<=0&&!(e.breathT>0)&&e.atkCd<=0&&pl.inv<=0&&!(pl.dodgeT>0)&&!(e.boss&&e.bm&&e.bm.ph!=='r')){
-    e.atkCd=e.boss?0.9:1.1; if(!(e.biteA>0)) e.biteA=0.3;
-    const raw=e.atk+(e.cs===2?e.ram+e.atk*0.5:0);
+  if(e.aggr&&e.scared<=0&&!(e.breathT>0)&&e.atkCd<=0&&pl.inv<=0&&!(pl.dodgeT>0)&&!(e.boss&&e.bm)){
+    // ボスは攻撃の予告がないとき、ぶつかっただけのダメージを小さくする
+    e.atkCd=e.boss?1.4:1.1; if(!(e.biteA>0)) e.biteA=0.3;
+    const raw=(e.atk+(e.cs===2?e.ram+e.atk*0.5:0))*(e.boss?0.25:1);
     hurtPlayer(raw);
     if(e.poison>0) poisonPlayer(e.poison*0.6);
     if(ST.reflect>0&&!e.dead){ addText(e.x,e.y-e.size-34,'反射！','#e6f0ff'); hurtEnemy(e,raw*ST.reflect); }
     if(ST.sting>0&&!e.dead){ e.psT=3; e.psD=Math.max(e.psD,ST.sting); }
-    pl.vx-=nx*260; pl.vy-=ny*260;
+    pl.vx-=nx*(e.boss?160:260); pl.vy-=ny*(e.boss?160:260);
   }
   if(!e.dead&&ST.thorn>0&&e.thornCd<=0&&e.aggr){ e.thornCd=0.6; addText(e.x,e.y-e.size-22,'トゲ返し！','#f3e7c4'); hurtEnemy(e,ST.thorn); }
 }
