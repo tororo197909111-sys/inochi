@@ -2709,8 +2709,8 @@ function biteHit(){
       if(e.boss&&pl.counterT>0){ bm*=1.8; pl.counterT=0; extra='反撃！'; shake=Math.max(shake,0.25); sfx('crit'); }
       const r=biteDamage(e,bm); if(r.tag||extra) addText(e.x,e.y-e.size-36,extra+(r.tag||''),extra?'#7dfcff':'#ffd54a');
       e.vx+=pl.face*200*Math.min(1.5,18/e.size)*ST.knock*(e.boss?0.15:1);
-      if(e.thorn>0&&!ST.thornProof){ hurtPlayer(e.thorn*0.6,'トゲ！',true); sfx('thorn'); }
-      if(e.reflect>0) hurtPlayer(r.dmg*e.reflect*0.5,'反射',true);
+      if(e.thorn>0&&!ST.thornProof){ hurtPlayer(e.thorn*(e.boss?0.25:0.6),'トゲ！',true); sfx('thorn'); }
+      if(e.reflect>0) hurtPlayer(r.dmg*e.reflect*(e.boss?0.2:0.5),'反射',true);
       const pd=Math.max(ST.poison,ST.sting); if(pd>0){ e.psT=3; e.psD=pd; }
       if(!e.aggr&&e.armed) e.aggr=true;
       hurtEnemy(e,r.dmg); hitAny=true; if(e.boss) partHit(e,r.dmg); if(cN%5===0) e.vx+=pl.face*160*(e.boss?0.2:1);
@@ -2789,8 +2789,8 @@ function contact(e){
   if(e.dead) return;
   if(e.aggr&&e.scared<=0&&!(e.breathT>0)&&e.atkCd<=0&&pl.inv<=0&&!(pl.dodgeT>0)&&!(e.boss&&e.bm)){
     // ボスは攻撃の予告がないとき、ぶつかっただけのダメージを小さくする
-    e.atkCd=e.boss?1.4:1.1; if(!(e.biteA>0)) e.biteA=0.3;
-    const raw=(e.atk+(e.cs===2?e.ram+e.atk*0.5:0))*(e.boss?0.25:1);
+    e.atkCd=e.boss?2.0:1.1; if(!(e.biteA>0)) e.biteA=0.3;
+    const raw=(e.atk+(e.cs===2?e.ram+e.atk*0.5:0))*(e.boss?0.1:1);
     hurtPlayer(raw);
     if(e.poison>0) poisonPlayer(e.poison*0.6);
     if(ST.reflect>0&&!e.dead){ addText(e.x,e.y-e.size-34,'反射！','#e6f0ff'); hurtEnemy(e,raw*ST.reflect); }
@@ -2838,8 +2838,8 @@ function updEnemy(e,dt){
   const hn=e.hunt&&!e.hunt.dead?e.hunt:null, dx=(hn?hn.x:pl.x)-e.x, dy=(hn?hn.y:pl.y)-e.y, d=Math.hypot(dx,dy)||1, playing=state==='play';
   if(!e.seenDex&&Math.abs(pl.x-e.x)<viewW*0.55){ e.seenDex=1; dexSee(e); }
   const inRange=pl.y>e.zy0-260&&pl.y<e.zy1+260;
-  if(playing&&e.shock>0){ e.shockT-=dt; if(e.shockT<=0&&d<e.shockR+ST.size){ e.shockT=2.6; hurtPlayer(e.shock,'ビリッ',true); fx.push({type:'ring',x:e.x,y:e.y,r:e.size,R:e.shockR,life:0.35,c:'160,255,240'}); sfx('zap'); } }
-  if(playing&&e.grab>0&&d<e.size*1.8+ST.size){ e.grabT=(e.grabT||0)+dt; if(e.grabT>0.6){ e.grabT=0; hurtPlayer(e.grab,'からまる',true); } }
+  if(playing&&e.shock>0){ e.shockT-=dt; if(e.shockT<=0&&d<e.shockR+ST.size){ e.shockT=2.6; hurtPlayer(e.shock*(e.boss?0.3:1),'ビリッ',true); fx.push({type:'ring',x:e.x,y:e.y,r:e.size,R:e.shockR,life:0.35,c:'160,255,240'}); sfx('zap'); } }
+  if(playing&&e.grab>0&&d<e.size*1.8+ST.size){ e.grabT=(e.grabT||0)+dt; if(e.grabT>0.6){ e.grabT=0; hurtPlayer(e.grab*(e.boss?0.3:1),'からまる',true); } }
   if(playing&&e.spitDmg>0&&e.aggr&&e.scared<=0&&d<340&&d>60){ e.spitT-=dt; if(e.spitT<=0){ e.spitT=2.8; const k=300/d; fireShot(e.x,e.y,dx*k,dy*k,e.spitDmg,'en',e.poison*0.5); e.face=dx>0?1:-1; } }
   if(e.boss&&bossAI(e,dt,dx,dy,d)) return;
   if(CH>=3&&e.mode){ moveCh3(e,dt,dx,dy,d); return; }
